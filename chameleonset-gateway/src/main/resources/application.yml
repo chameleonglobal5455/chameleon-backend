@@ -1,0 +1,309 @@
+server:
+  port: 9070
+
+spring:
+  profiles:
+    active: dev
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Disable OAuth2 security for local development
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.reactive.ReactiveManagementWebSecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.reactive.ReactiveOAuth2ResourceServerAutoConfiguration
+
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: chameleonset-wl
+          uri: lb://chameleonset-wl
+          predicates:
+            - Path=/chameleonset-api/wl/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-cache-event
+          uri: lb://chameleonset-cache-event
+          predicates:
+            - Path=/chameleonset-api/cache-event/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-controller
+          uri: lb://chameleonset-controller
+          predicates:
+            - Path=/chameleonset-api/controller/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-searchengine
+          uri: lb://chameleonset-searchengine
+          predicates:
+            - Path=/chameleonset-api/search/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-booking
+          uri: lb://chameleonset-booking
+          predicates:
+            - Path=/chameleonset-api/booking/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-financial
+          uri: lb://chameleonset-financial
+          predicates:
+            - Path=/chameleonset-api/financial/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+        - id: chameleonset-paymentgateway
+          uri: lb://chameleonset-paymentgateway
+          predicates:
+            - Path=/chameleonset-api/paymentgateway/**
+          filters:
+            - RewritePath=/chameleonset-api/(?<segment>.*), /$\{segment}
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - HEAD
+              - OPTIONS
+            allowed-headers:
+              - Accept
+              - Content-Type
+              - Origin
+              - X-Tenant
+
+  security:
+    public-paths: /swagger-ui/**,/v3/api-docs/**
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:9761/eureka/
+  #        defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: gateway
+    prefer-ip-address: true
+    instance-id: gateway
+
+springdoc:
+  gateway-origin: http://localhost:9070
+  api-docs:
+    enabled: true
+  swagger-ui:
+    urls:
+      - name: chameleonset-controller
+        url: /controller/v3/api-docs
+      - name: chameleonset-booking
+        url: /booking/v3/api-docs
+      - name: chameleonset-whitelabel
+        url: /wl/v3/api-docs
+      - name: chameleonset-cache-event
+        url: /cache-event/v3/api-docs
+      - name: chameleonset-financial
+        url: /financial/v3/api-docs
+      - name: chameleonset-paymentgateway
+        url: /paymentgateway/v3/api-docs
+      - name: chameleonset-searchengine
+        url: /search/v3/api-docs
+
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: chameleonset-wl
+          uri: lb://chameleonset-wl
+          predicates:
+            - Path=/wl/**
+        - id: chameleonset-cache-event
+          uri: lb://chameleonset-cache-event
+          predicates:
+            - Path=/cache-event/**
+        - id: chameleonset-controller
+          uri: lb://chameleonset-controller
+          predicates:
+            - Path=/controller/**
+        - id: chameleonset-searchengine
+          uri: lb://chameleonset-searchengine
+          predicates:
+            - Path=/search/**
+        - id: chameleonset-booking
+          uri: lb://chameleonset-booking
+          predicates:
+            - Path=/booking/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - HEAD
+              - OPTIONS
+            allowed-headers:
+              - Accept
+              - Content-Type
+              - Origin
+              - X-Tenant
+
+  security:
+    public-paths: /swagger-ui/**,/v3/api-docs/**
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: gateway
+    prefer-ip-address: true
+    instance-id: gateway
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070
+  api-docs:
+    enabled: true
+  swagger-ui:
+    urls:
+      - name: chameleonset-controller
+        url: http://chameleonset-controller:9202/v3/api-docs
+      - name: chameleonset-booking
+        url: http://chameleonset-booking:9203/v3/api-docs
+      - name: chameleonset-whitelabel
+        url: http://chameleonset-whitelabel:9200/v3/api-docs
+      - name: chameleonset-cache-event
+        url: http://chameleonset-cache-event:9201/v3/api-docs
+      - name: chameleonset-financial
+        url: http://chameleonset-financial:9205/v3/api-docs
+      - name: chameleonset-paymentgateway
+        url: http://chameleonset-paymentgateway:9303/v3/api-docs
+      - name: chameleonset-searchengine
+        url: http://chameleonset-searchengine:9204/v3/api-docs
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      routes:
+        - id: chameleonset-wl
+          uri: lb://chameleonset-wl
+          predicates:
+            - Path=/wl/**
+        - id: chameleonset-cache-event
+          uri: lb://chameleonset-cache-event
+          predicates:
+            - Path=/cache-event/**
+        - id: chameleonset-controller
+          uri: lb://chameleonset-controller
+          predicates:
+            - Path=/controller/**
+        - id: chameleonset-searchengine
+          uri: lb://chameleonset-searchengine
+          predicates:
+            - Path=/search/**
+        - id: chameleonset-booking
+          uri: lb://chameleonset-booking
+          predicates:
+            - Path=/booking/**
+  #      globalcors:
+  #        cors-configurations:
+  #          '[/**]':
+  #            allowed-origins:
+  #              - https://mvp.staydiumtravel.com
+  #              - https://staydiumtravel.com
+  #            allowed-methods:
+  #              - GET
+  #              - POST
+  #              - PUT
+  #              - DELETE
+  #              - HEAD
+  #              - OPTIONS
+  #            allowed-headers:
+  #              - Accept
+  #              - Content-Type
+  #              - Origin
+  #              - X-Tenant
+
+  security:
+    public-paths: /swagger-ui/**,/v3/api-docs/**
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: gateway
+    prefer-ip-address: true
+    instance-id: gateway
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070
+  api-docs:
+    enabled: true
+  swagger-ui:
+    urls:
+      - name: chameleonset-controller
+        url: http://chameleonset-controller:9202/v3/api-docs
+      - name: chameleonset-booking
+        url: http://chameleonset-booking:9203/v3/api-docs
+      - name: chameleonset-whitelabel
+        url: http://chameleonset-whitelabel:9200/v3/api-docs
+      - name: chameleonset-cache-event
+        url: http://chameleonset-cache-event:9201/v3/api-docs
+      - name: chameleonset-financial
+        url: http://chameleonset-financial:9205/v3/api-docs
+      - name: chameleonset-paymentgateway
+        url: http://chameleonset-paymentgateway:9303/v3/api-docs
+      - name: chameleonset-searchengine
+        url: http://chameleonset-searchengine:9204/v3/api-docs

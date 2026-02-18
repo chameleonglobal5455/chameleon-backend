@@ -1,0 +1,331 @@
+server:
+  port: 9204
+
+spring:
+  profiles:
+    active: dev
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Disable OAuth2 security for local development
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+  key:
+    environment: PRO
+    downtown: http://chameleonset-int-downtown
+    timeapi: https://www.timeapi.io/api/TimeZone/coordinate
+    client-id-internal-oauth: api-sandbox
+    username-internal-oauth: chameleon-set-api
+    password-internal-oauth: Au5MSwKatUb4629mJxX3jF
+    curr-conv-apikey: c20e112828d3431c99adb0c104a17ed1
+    ipgeolocation-timezone-url: https://api.ipgeolocation.io/v2/timezone
+    ipgeolocation-timezone-key: 0cfbaff6f5c74698bb2403db5e353c28
+    x-rapidapi-host: aerodatabox.p.rapidapi.com
+    x-rapidapi-key: 313691b576msh5ea12deae29ab8fp161987jsnb0e3b1c8ad23
+
+  webflux:
+    ssl:
+      bundle: disable
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-searchengine
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://discovery:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-searchengine
+    prefer-ip-address: true
+    instance-id: chameleonset-searchengine
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://localhost:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  key:
+    environment: DEV
+    downtown: http://chameleonset-int-downtown
+    timeapi: https://www.timeapi.io/api/TimeZone/coordinate
+    client-id-internal-oauth: api-sandbox
+    username-internal-oauth: chameleon-set-api
+    password-internal-oauth: Au5MSwKatUb4629mJxX3jF
+    curr-conv-apikey: c20e112828d3431c99adb0c104a17ed1
+    ipgeolocation-timezone-url: https://api.ipgeolocation.io/v2/timezone
+    ipgeolocation-timezone-key: 0cfbaff6f5c74698bb2403db5e353c28
+    x-rapidapi-host: aerodatabox.p.rapidapi.com
+    x-rapidapi-key: 313691b576msh5ea12deae29ab8fp161987jsnb0e3b1c8ad23
+
+  webflux:
+    ssl:
+      bundle: disable
+
+  datasource:
+    url: jdbc:postgresql://developer.chameleon.global:5432/postgres
+    username: setadmin
+    password: Xtcu3Mbk9RJ6mGNL
+
+  data:
+    redis:
+      host: 23.29.125.50
+      password: devchmlnrds
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-searchengine
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-searchengine
+    prefer-ip-address: true
+    instance-id: chameleonset-searchengine
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  key:
+    environment: PRO
+    downtown: http://chameleonset-int-downtown
+    timeapi: https://www.timeapi.io/api/TimeZone/coordinate
+    client-id-internal-oauth: api-sandbox
+    username-internal-oauth: chameleon-set-api
+    password-internal-oauth: Au5MSwKatUb4629mJxX3jF
+    curr-conv-apikey: c20e112828d3431c99adb0c104a17ed1
+    ipgeolocation-timezone-url: https://api.ipgeolocation.io/v2/timezone
+    ipgeolocation-timezone-key: 0cfbaff6f5c74698bb2403db5e353c28
+    x-rapidapi-host: aerodatabox.p.rapidapi.com
+    x-rapidapi-key: 313691b576msh5ea12deae29ab8fp161987jsnb0e3b1c8ad23
+
+  webflux:
+    ssl:
+      bundle: disable
+
+  datasource:
+    #    url: jdbc:postgresql://69.46.2.238:5432/chameleonset_db
+    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN
+
+  data:
+    redis:
+      #      host: 69.46.2.238
+      host: chameleonset-redis
+      password: GvZUBrCPHrqg
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  application:
+    name: chameleonset-searchengine
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      #      defaultZone: http://localhost:9761/eureka/
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-searchengine
+    prefer-ip-address: true
+    instance-id: chameleonset-searchengine
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070

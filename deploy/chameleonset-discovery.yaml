@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-discovery
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-discovery
+  template:
+    metadata:
+      labels:
+        app: chameleonset-discovery
+    spec:
+      containers:
+        - name: chameleonset-discovery
+          image: alealetha/chameleonset:chameleonset-discovery
+          imagePullPolicy: Always  # Sempre buscar a imagem mais recente
+          ports:
+            - containerPort: 9761
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key  # O nome do secret que você criou
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-discovery
+spec:
+  selector:
+    app: chameleonset-discovery
+  type: NodePort
+  ports:
+    - port: 9761
+      targetPort: 9761
+      nodePort: 30961  # Você pode mudar isso ou deixar o Kubernetes escolher

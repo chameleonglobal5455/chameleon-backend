@@ -1,0 +1,162 @@
+server:
+  port: 9203
+
+spring:
+  profiles:
+    active: dev
+
+# ======================================================
+# DEV PROFILE (LOCAL DOCKER)
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # 👇 ADDED: Force disable security just like CacheEvent service
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+
+  key:
+    environment: PRO
+    # Ensure these hostnames match what is in Eureka or Docker Compose service names
+    travel-connection: http://chameleonset-int-travelconnection/travel-connection/v1
+    oneclicket: http://chameleonset-int-oneclicket/oneclicket/v1
+    downtown: http://chameleonset-int-downtown/downtown/v1
+    victorylive: http://chameleonset-int-victorylive/victorylive/v1
+    payment-gateway: http://chameleonset-paymentgateway/payment-gateway/v1
+    financial: http://chameleonset-financial/financial/v1
+    white-label: http://chameleonset-wl/wl/v1
+    client-id-internal-oauth: api-sandbox
+    username-internal-oauth: chameleon-set-api
+    password-internal-oauth: Au5MSwKatUb4629mJxX3jF
+    curr-conv-apikey: c20e112828d3431c99adb0c104a17ed1
+
+  datasource:
+    # 👇 FIXED: Connects to Local Windows Postgres
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  messages:
+    basename: locale/messages
+    encoding: UTF-8
+    use-code-as-default-message: true
+
+  mail:
+    default-encoding: UTF-8
+    host: mail.chameleontravelshop.com
+    port: 465
+    username: system@chameleontravelshop.com
+    password: UhD9eFQysXnpwEgNPZCq7m
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: false
+          ssl:
+            enable: true
+    protocol: smtp
+    test-connection: false
+
+  data:
+    redis:
+      host: redis # Connects to Docker Service named 'redis'
+      # password: devchmlnrds # 👇 Commented out (Redis Stack has no password)
+      port: 6379
+
+  security:
+    enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  application:
+    name: chameleonset-booking
+
+  cloud:
+    discovery:
+      enabled: true
+
+eureka:
+  client:
+    enabled: true
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      # 👇 FIXED: Use 'discovery' (docker service name) instead of 'chameleonset-discovery'
+      defaultZone: http://discovery:9761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://localhost:9070
+
+
+# ======================================================
+# SANDBOX PROFILE
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+
+
+# ======================================================
+# PROD PROFILE
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN

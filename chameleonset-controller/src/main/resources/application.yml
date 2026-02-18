@@ -1,0 +1,147 @@
+server:
+  port: 9202
+
+spring:
+  profiles:
+    active: dev
+
+# ======================================================
+# DEV PROFILE (LOCAL DOCKER)
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Disable OAuth2 security for local development
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+  key:
+    environment: PRO
+    client-id-internal-oauth: api-sandbox
+    username-internal-oauth: chameleon-set-api
+    password-internal-oauth: Au5MSwKatUb4629mJxX3jF
+    aws-access-key: YOUR_AWS_ACCESS_KEY
+    aws-access-key-secret: YOUR_AWS_ACCESS_KEY_SECRET
+    aws-s3-bucket-name: chameleon-cdn
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  messages:
+    basename: locale/messages
+    encoding: UTF-8
+    use-code-as-default-message: true
+
+  mail:
+    default-encoding: UTF-8
+    host: mail.chameleontravelshop.com
+    port: 465
+    username: system@chameleontravelshop.com
+    password: UhD9eFQysXnpwEgNPZCq7m
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: false
+          ssl:
+            enable: true
+    protocol: smtp
+    test-connection: false
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  application:
+    name: chameleonset-controller
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://discovery:9761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://localhost:9070
+
+
+# ======================================================
+# SANDBOX PROFILE (LOCAL)
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+
+
+# ======================================================
+# PROD PROFILE
+# ======================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN

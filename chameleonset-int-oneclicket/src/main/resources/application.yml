@@ -1,0 +1,346 @@
+server:
+  port: 9301
+
+spring:
+  profiles:
+    active: pro
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  key:
+    environment: PRO
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-int-oneclicket
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-int-oneclicket
+    prefer-ip-address: true
+    instance-id: chameleonset-int-oneclicket
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  datasource:
+    url: jdbc:postgresql://developer.chameleon.global:5432/postgres
+    username: setadmin
+    password: Xtcu3Mbk9RJ6mGNL
+
+  key:
+    environment: DEV
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-int-oneclicket
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-int-oneclicket
+    prefer-ip-address: true
+    instance-id: chameleonset-int-oneclicket
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  key:
+    environment: PRO
+
+  datasource:
+    url: jdbc:postgresql://69.46.2.238:5432/chameleonset_db
+    #    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-int-oneclicket
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-int-oneclicket
+    prefer-ip-address: true
+    instance-id: chameleonset-int-oneclicket
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: pro
+
+  application:
+    name: chameleonset-int-oneclicket
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  key:
+    environment: PRO
+
+  security:
+    enabled: true
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://discovery:9761/eureka/
+  instance:
+    hostname: chameleon-int-oneclicket
+    prefer-ip-address: true
+    instance-id: chameleon-int-oneclicket
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s

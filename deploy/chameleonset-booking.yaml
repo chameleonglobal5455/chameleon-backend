@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-booking
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-booking
+  template:
+    metadata:
+      labels:
+        app: chameleonset-booking
+    spec:
+      containers:
+        - name: chameleonset-booking
+          image: alealetha/chameleonset:chameleonset-booking
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9203
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-booking-service
+spec:
+  selector:
+    app: chameleonset-booking
+  type: NodePort
+  ports:
+    - port: 9203
+      targetPort: 9203
+      nodePort: 30903

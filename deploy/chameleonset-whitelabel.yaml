@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-whitelabel
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-whitelabel
+  template:
+    metadata:
+      labels:
+        app: chameleonset-whitelabel
+    spec:
+      containers:
+        - name: chameleonset-whitelabel
+          image: felipemartinschameleon/chameleonset:whitelabel
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9200
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-whitelabel-service
+spec:
+  selector:
+    app: chameleonset-whitelabel
+  type: NodePort
+  ports:
+    - port: 9200
+      targetPort: 9200
+      nodePort: 30908  # Altere ou remova para alocação automática

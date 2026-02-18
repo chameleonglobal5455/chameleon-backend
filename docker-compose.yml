@@ -1,0 +1,597 @@
+# version: '3.8'
+
+# services:
+#   # ================================================================
+#   # REDIS STACK
+#   # ================================================================
+#   redis:
+#     image: redis/redis-stack:latest
+#     container_name: chameleon-redis
+#     ports:
+#       - "6379:6379"
+#       - "8001:8001"
+#     volumes:
+#       - redis_data:/data
+
+#   # ================================================================
+#   # SERVICE DISCOVERY
+#   # ================================================================
+#   discovery:
+#     build:
+#       context: chameleonset-discovery
+#       dockerfile: Dockerfile
+#     container_name: chameleon-discovery
+#     ports:
+#       - "9760:9760"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#     depends_on:
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # ================================================================
+#   # API GATEWAY
+#   # ================================================================
+#   gateway:
+#     build:
+#       context: chameleonset-gateway
+#       dockerfile: Dockerfile
+#     container_name: chameleon-gateway
+#     ports:
+#       - "9070:9070"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # ================================================================
+#   # MICROSERVICES
+#   # ================================================================
+
+#   # Booking Service
+#   booking:
+#     build:
+#       context: chameleonset-booking
+#       dockerfile: Dockerfile
+#     container_name: chameleon-booking
+#     ports:
+#       - "9203:9203"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#       # FORCE DB CONNECTION
+#       - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_DB
+#       - SPRING_DATASOURCE_USERNAME=postgres
+#       - SPRING_DATASOURCE_PASSWORD=5455
+#       - SPRING_DATA_REDIS_HOST=redis
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Payment Gateway Service
+#   paymentgateway:
+#     build:
+#       context: chameleonset-paymentgateway
+#       dockerfile: Dockerfile
+#     container_name: chameleon-paymentgateway
+#     ports:
+#       - "8085:8085"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Controller Service
+#   controller:
+#     build:
+#       context: chameleonset-controller
+#       dockerfile: Dockerfile
+#     container_name: chameleon-controller
+#     ports:
+#       - "8080:8080"
+#     environment:
+#       - SERVER_PORT=8080
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#       # FORCE DB CONNECTION
+#       - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_DB
+#       - SPRING_DATASOURCE_USERNAME=postgres
+#       - SPRING_DATASOURCE_PASSWORD=5455
+#       - SPRING_DATA_REDIS_HOST=redis
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Financial Service
+#   financial:
+#     build:
+#       context: chameleonset-financial
+#       dockerfile: Dockerfile
+#     container_name: chameleon-financial
+#     ports:
+#       - "8083:8083"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # White Label Service
+#   whitelabel:
+#     build:
+#       context: chameleonset-whitelabel
+#       dockerfile: Dockerfile
+#     container_name: chameleon-whitelabel
+#     ports:
+#       - "9200:9200"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Cache Event Service
+#   cacheevent:
+#     build:
+#       context: chameleonset-cache-event
+#       dockerfile: Dockerfile
+#     container_name: chameleon-cacheevent
+#     ports:
+#       - "9201:9201"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Search Engine Service
+#   searchengine:
+#     build:
+#       context: chameleonset-searchengine
+#       dockerfile: Dockerfile
+#     container_name: chameleon-searchengine
+#     ports:
+#       - "9204:9204"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # ================================================================
+#   # INTEGRATION SERVICES
+#   # ================================================================
+
+#   # Travel Connection
+#   int-travelconnection:
+#     build:
+#       context: chameleonset-int-travelconnection
+#       dockerfile: Dockerfile
+#     container_name: chameleon-int-travelconnection
+#     ports:
+#       - "9300:9300"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # OneClicket
+#   int-oneclicket:
+#     build:
+#       context: chameleonset-int-oneclicket
+#       dockerfile: Dockerfile
+#     container_name: chameleon-int-oneclicket
+#     ports:
+#       - "9301:9301"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Downtown
+#   int-downtown:
+#     build:
+#       context: chameleonset-int-downtown
+#       dockerfile: Dockerfile
+#     container_name: chameleon-int-downtown
+#     ports:
+#       - "9304:9304"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+#   # Victory Live
+#   int-victorylive:
+#     build:
+#       context: chameleonset-int-victorylive
+#       dockerfile: Dockerfile
+#     container_name: chameleon-int-victorylive
+#     ports:
+#       - "9305:9305"
+#     environment:
+#       - SPRING_PROFILES_ACTIVE=dev
+#       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+#       - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+#       # 👇 ADDED THIS LINE 👇
+#       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+#     depends_on:
+#       - discovery
+#       - redis
+#     extra_hosts:
+#       - "host.docker.internal:host-gateway"
+
+# volumes:
+#   redis_data:
+
+version: '3.8'
+
+services:
+  # ================================================================
+  # REDIS
+  # ================================================================
+  redis:
+    image: redis/redis-stack:latest
+    container_name: chameleon-redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis_data:/data
+
+  # ================================================================
+  # SERVICE DISCOVERY
+  # ================================================================
+  discovery:
+    build:
+      context: chameleonset-discovery
+      dockerfile: Dockerfile
+    container_name: chameleon-discovery
+    ports:
+      - "9761:9761"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    depends_on:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================================================================
+  # API GATEWAY
+  # ================================================================
+  gateway:
+    build:
+      context: chameleonset-gateway
+      dockerfile: Dockerfile
+    container_name: chameleon-gateway
+    ports:
+      - "9070:9070"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.reactive.ReactiveManagementWebSecurityAutoConfiguration,org.springframework.boot.autoconfigure.security.oauth2.resource.reactive.ReactiveOAuth2ResourceServerAutoConfiguration
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================================================================
+  # MICROSERVICES
+  # ================================================================
+  booking:
+    build:
+      context: chameleonset-booking
+      dockerfile: Dockerfile
+    container_name: chameleon-booking
+    ports:
+      - "9203:9203"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  controller:
+    build:
+      context: chameleonset-controller
+      dockerfile: Dockerfile
+    container_name: chameleon-controller
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_DATA_REDIS_HOST=redis
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  paymentgateway:
+    build:
+      context: chameleonset-paymentgateway
+      dockerfile: Dockerfile
+    container_name: chameleon-paymentgateway
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  financial:
+    build:
+      context: chameleonset-financial
+      dockerfile: Dockerfile
+    container_name: chameleon-financial
+    ports:
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  whitelabel:
+    build:
+      context: chameleonset-whitelabel
+      dockerfile: Dockerfile
+    container_name: chameleon-whitelabel
+    ports:
+      - "9200:9200"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_KEY_REDIS_HOST=redis
+      - SPRING_KEY_REDIS_PASSWORD=
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  cacheevent:
+    build:
+      context: chameleonset-cache-event
+      dockerfile: Dockerfile
+    container_name: chameleon-cacheevent
+    ports:
+      - "9201:9201"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=none
+      - SPRING_KEY_TRAVEL_CONNECTION=http://int-travelconnection:9300/travel-connection/v1
+      - SPRING_KEY_ONECLICKET=http://int-oneclicket:9301/oneclicket/v1
+      - SPRING_KEY_VICTORYLIVE=http://int-victorylive:9305/victorylive/v1
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  searchengine:
+    build:
+      context: chameleonset-searchengine
+      dockerfile: Dockerfile
+    container_name: chameleon-searchengine
+    ports:
+      - "9204:9204"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_AUTOCONFIGURE_EXCLUDE=org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+      - SPRING_DATA_REDIS_HOST=redis
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # ================================================================
+  # INTEGRATION SERVICES
+  # ================================================================
+  int-travelconnection:
+    build:
+      context: chameleonset-int-travelconnection
+      dockerfile: Dockerfile
+    container_name: chameleon-int-travelconnection
+    ports:
+      - "9300:9300"
+    environment:
+      - SPRING_PROFILES_ACTIVE=pro
+      - SPRING_KEY_ENVIRONMENT=PRO
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  int-oneclicket:
+    build:
+      context: chameleonset-int-oneclicket
+      dockerfile: Dockerfile
+    container_name: chameleon-int-oneclicket
+    ports:
+      - "9301:9301"
+    environment:
+      - SPRING_PROFILES_ACTIVE=pro
+      - SPRING_KEY_ENVIRONMENT=PRO
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+ 
+  int-downtown:
+    build:
+      context: chameleonset-int-downtown
+      dockerfile: Dockerfile
+    container_name: chameleon-int-downtown
+    ports:
+      - "9304:9304"
+    environment:
+      - SPRING_PROFILES_ACTIVE=pro
+      - SPRING_KEY_ENVIRONMENT=PRO
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  int-victorylive:
+    build:
+      context: chameleonset-int-victorylive
+      dockerfile: Dockerfile
+    container_name: chameleon-int-victorylive
+    ports:
+      - "9305:9305"
+    environment:
+      - SPRING_PROFILES_ACTIVE=pro
+      - SPRING_KEY_ENVIRONMENT=PRO
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery:9761/eureka/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://developer.chameleon.global:8481/realms/sandbox
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=5455
+    depends_on:
+      - discovery
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  redis_data:
+
+

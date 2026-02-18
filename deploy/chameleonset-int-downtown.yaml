@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-int-downtown
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-int-downtown
+  template:
+    metadata:
+      labels:
+        app: chameleonset-int-downtown
+    spec:
+      containers:
+        - name: chameleonset-int-downtown
+          image: alealetha/chameleonset:chameleonset-int-downtown
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9304
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-int-downtown-service
+spec:
+  selector:
+    app: chameleonset-int-downtown
+  type: NodePort
+  ports:
+    - port: 9304
+      targetPort: 9304
+      nodePort: 30905  # Altere se necessário ou remova para alocação automática

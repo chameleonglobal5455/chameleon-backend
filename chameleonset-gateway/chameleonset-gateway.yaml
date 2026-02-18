@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-gateway
+  template:
+    metadata:
+      labels:
+        app: chameleonset-gateway
+    spec:
+      containers:
+        - name: chameleonset-gateway
+          image: chameleonset-gateway:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9070
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-gateway-service
+spec:
+  selector:
+    app: chameleonset-gateway
+  type: NodePort
+  ports:
+    - port: 9070
+      targetPort: 9070
+      nodePort: 30970

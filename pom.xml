@@ -1,0 +1,102 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.chameleonglobal</groupId>
+    <artifactId>chameleonsethub</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>Chameleon Set Hub</name>
+    <description>Parent project for Chameleon microservices</description>
+
+    <modules>
+        <module>chameleonset-discovery</module>
+        <module>chameleonset-gateway</module>
+        <module>chameleonset-controller</module>
+        <module>chameleonset-booking</module>
+        <module>chameleonset-whitelabel</module>
+        <module>chameleonset-cache-event</module>
+        <module>chameleonset-financial</module>
+        <module>chameleonset-int-downtown</module>
+        <module>chameleonset-int-oneclicket</module>
+        <module>chameleonset-int-travelconnection</module>
+        <module>chameleonset-int-victorylive</module>
+        <module>chameleonset-paymentgateway</module>
+        <module>chameleonset-searchengine</module>
+    </modules>
+
+    <properties>
+        <java.version>23</java.version>
+        <spring.boot.version>3.4.4</spring.boot.version>
+        <spring-cloud.version>2024.0.1</spring-cloud.version>
+        <gson.version>2.11.0</gson.version>
+        <jakarta.validation.version>3.1.1</jakarta.validation.version>
+        <hibernate.validator.version>8.0.2.Final</hibernate.validator.version>
+        <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven.compiler.proc>full</maven.compiler.proc>
+        <maven.compiler.lombok.version>1.18.36</maven.compiler.lombok.version>
+        <software.amazon.awssdk.version>2.31.32</software.amazon.awssdk.version>
+        <webflux.version>3.4.3</webflux.version>
+        <twilio.version>10.6.7</twilio.version>
+        <stripe.version>28.3.1</stripe.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring.boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring.boot.version}</version>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <source>${java.version}</source>
+                        <target>${java.version}</target>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${maven.compiler.lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                        <compilerArgs>
+                            <arg>-parameters</arg>
+                        </compilerArgs>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

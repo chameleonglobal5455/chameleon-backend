@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-searchengine
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-searchengine
+  template:
+    metadata:
+      labels:
+        app: chameleonset-searchengine
+    spec:
+      containers:
+        - name: chameleonset-searchengine
+          image: chameleonset-searchengine:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9204
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-searchengine-service
+spec:
+  selector:
+    app: chameleonset-searchengine
+  type: NodePort
+  ports:
+    - port: 9204
+      targetPort: 9204
+      nodePort: 30904

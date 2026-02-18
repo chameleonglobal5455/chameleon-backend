@@ -1,0 +1,289 @@
+server:
+  port: 9303
+
+spring:
+  profiles:
+    active: dev
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Disable OAuth2 security for local development
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  key:
+    environment: PRO
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-paymentgateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://discovery:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-paymentgateway
+    prefer-ip-address: true
+    instance-id: chameleonset-paymentgateway
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://localhost:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  datasource:
+    url: jdbc:postgresql://developer.chameleon.global:5432/postgres
+    username: setadmin
+    password: Xtcu3Mbk9RJ6mGNL
+
+  key:
+    environment: DEV
+
+  data:
+    redis:
+      host: 23.29.125.50
+      password: devchmlnrds
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-paymentgateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-paymentgateway
+    prefer-ip-address: true
+    instance-id: chameleonset-paymentgateway
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    #    url: jdbc:postgresql://69.46.2.238:5432/chameleonset_db
+    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN
+
+  key:
+    environment: PRO
+
+  data:
+    redis:
+      #      host: 69.46.2.238
+      host: chameleonset-redis
+      password: GvZUBrCPHrqg
+      port: 6379
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  application:
+    name: chameleonset-paymentgateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      #      defaultZone: http://localhost:9761/eureka/
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-paymentgateway
+    prefer-ip-address: true
+    instance-id: chameleonset-paymentgateway
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070

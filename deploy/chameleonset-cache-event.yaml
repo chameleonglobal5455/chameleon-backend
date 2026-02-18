@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-cache-event
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-cache-event
+  template:
+    metadata:
+      labels:
+        app: chameleonset-cache-event
+    spec:
+      containers:
+        - name: chameleonset-cache-event
+          image: alealetha/chameleonset:chameleonset-cache-event
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9201
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-cache-event-service
+spec:
+  selector:
+    app: chameleonset-cache-event
+  type: NodePort
+  ports:
+    - port: 9201
+      targetPort: 9201
+      nodePort: 30901  # Altere se necessário ou remova para alocação automática

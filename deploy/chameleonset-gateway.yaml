@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-gateway
+  template:
+    metadata:
+      labels:
+        app: chameleonset-gateway
+    spec:
+      containers:
+        - name: chameleonset-discovery
+          image: alealetha/chameleonset:chameleonset-gateway
+          imagePullPolicy: Always  # Sempre buscar a imagem mais recente
+          ports:
+            - containerPort: 9761
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key  # O nome do secret que você criou
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-gateway-service
+spec:
+  selector:
+    app: chameleonset-gateway
+  type: NodePort
+  ports:
+    - port: 9070
+      targetPort: 9070
+      nodePort: 30970  # Você pode mudar isso ou deixar o Kubernetes escolher

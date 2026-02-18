@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-int-oneclicket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-int-oneclicket
+  template:
+    metadata:
+      labels:
+        app: chameleonset-int-oneclicket
+    spec:
+      containers:
+        - name: chameleonset-int-oneclicket
+          image: alealetha/chameleonset:chameleonset-int-oneclicket
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9301
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-int-oneclicket-service
+spec:
+  selector:
+    app: chameleonset-int-oneclicket
+  type: NodePort
+  ports:
+    - port: 9301
+      targetPort: 9301
+      nodePort: 30906  # Altere ou remova para alocação automática

@@ -1,0 +1,140 @@
+Guia de Deploy com Docker e Kubernetes (Minikube)
+
+Este guia documenta o processo completo de build, push e deploy de imagens Docker para um ambiente Kubernetes local usando Minikube. Os serviços utilizados incluem chameleonset-discovery, chameleonset-gateway e chameleonset-searchengine.
+
+1. Limpar Ambiente Local
+
+Remover todas as imagens Docker locais:
+
+docker rmi -f $(docker images -aq)
+
+2. Build das Imagens Docker
+
+Discovery:
+
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-discovery
+sudo docker build -t felipemartinschameleon/chameleonset:chameleonset-discovery .
+
+Gateway:
+
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-gateway
+sudo docker build -t felipemartinschameleon/chameleonset:chameleonset-gateway .
+
+Searchengine:
+
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-searchengine
+sudo docker build -t felipemartinschameleon/chameleonset:chameleonset-searchengine .
+
+3. Docker Hub Login e Push
+
+Fazer login:
+
+docker logout
+docker login
+
+Push das imagens:
+
+sudo docker push felipemartinschameleon/chameleonset:chameleonset-discovery
+sudo docker push felipemartinschameleon/chameleonset:chameleonset-gateway
+sudo docker push felipemartinschameleon/chameleonset:chameleonset-searchengine
+
+Importante: Verifique se você tem permissão para o repositório felipemartinschameleon/chameleonset no Docker Hub.
+
+4. Substituir o IP e Porta nos YAMLs
+
+Descubra o IP do Minikube:
+
+minikube ip
+
+Atualize o defaultZone nos arquivos de configuração (exemplo):
+
+service-url:
+  defaultZone: http://192.168.59.101:30961/eureka/
+
+5. Aplicar os Manifests no Kubernetes
+
+Com o Minikube já rodando:
+
+kubectl apply -f chameleonset-discovery-deployment.yaml
+kubectl apply -f chameleonset-gateway-deployment.yaml
+kubectl apply -f chameleonset-searchengine-deployment.yaml
+
+6. Verificar Serviços e Pods
+
+kubectl get pods
+kubectl get svc
+
+Verifique as portas NodePort dos serviços, por exemplo:
+
+Discovery: 30961
+
+Gateway: 30970
+
+Searchengine: 30904
+
+Acesse pela URL: http://<MINIKUBE_IP>:<NODE_PORT>
+
+7. Parar Serviços e Limpar o Cluster (opcional)
+
+kubectl delete all --all
+
+Observações
+
+O repositório deve estar criado previamente no Docker Hub.
+
+O nome da imagem deve bater exatamente com o nome usado no docker push.
+
+As imagens precisam estar públicas ou sua conta deve ter permissão.
+
+FIM ✅
+
+
+-----
+🛠️ 1. GATEWAY
+bash
+Copy
+Edit
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-gateway
+
+# Build
+docker build -t chameleonset-gateway .
+
+# Tag
+docker tag chameleonset-gateway felipemartinschameleon/chameleonset:chameleonset-gateway
+
+# Push
+docker push felipemartinschameleon/chameleonset:chameleonset-gateway
+🛠️ 2. SEARCHENGINE
+bash
+Copy
+Edit
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-searchengine
+
+# Build
+docker build -t chameleonset-searchengine .
+
+# Tag
+docker tag chameleonset-searchengine felipemartinschameleon/chameleonset:chameleonset-searchengine
+
+# Push
+docker push felipemartinschameleon/chameleonset:chameleonset-searchengine
+🛠️ 3. DISCOVERY
+bash
+Copy
+Edit
+cd /home/user/Documents/chameleon_project/chameleonsethub/chameleonset-discovery
+
+# Build
+docker build -t chameleonset-discovery .
+
+# Tag
+docker tag chameleonset-discovery felipemartinschameleon/chameleonset:chameleonset-discovery
+
+# Push
+docker push felipemartinschameleon/chameleonset:chameleonset-discovery
+
+
+kubectl create secret docker-registry regcred \
+  --docker-username=SEU_USUARIO \
+  --docker-password=SUA_SENHA \
+  --docker-email=SEU_EMAIL

@@ -1,0 +1,303 @@
+server:
+  port: 9200
+
+spring:
+  profiles:
+    active: dev
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  # Disable OAuth2 security for local development
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+  key:
+    redis-host: redis
+    redis-port: 6379
+    redis-username: NONE
+    redis-password:
+    aws-access-key: YOUR_AWS_ACCESS_KEY
+    aws-access-key-secret: YOUR_AWS_ACCESS_KEY_SECRET
+    aws-s3-bucket-name: chameleon-cdn
+
+  datasource:
+    url: jdbc:postgresql://host.docker.internal:5455/chameleon_mirror_db1
+    username: postgres
+    password: 5455
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-wl
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://discovery:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-wl
+    prefer-ip-address: true
+    instance-id: chameleonset-wl
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://localhost:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: sandbox
+
+  key:
+    redis-host: 23.29.125.50
+    redis-port: 6379
+    redis-username: NONE
+    redis-password: devchmlnrds
+    aws-access-key: YOUR_AWS_ACCESS_KEY
+    aws-access-key-secret: YOUR_AWS_ACCESS_KEY_SECRET
+    aws-s3-bucket-name: chameleon-cdn
+
+  datasource:
+    url: jdbc:postgresql://developer.chameleon.global:5432/postgres
+    username: setadmin
+    password: Xtcu3Mbk9RJ6mGNL
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-wl
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-wl
+    prefer-ip-address: true
+    instance-id: chameleonset-wl
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  key:
+    #    redis-host: chameleonset-redis
+    redis-host: 69.46.2.238
+    redis-port: 6379
+    redis-username: NONE
+    redis-password: GvZUBrCPHrqg
+    aws-access-key: YOUR_AWS_ACCESS_KEY
+    aws-access-key-secret: YOUR_AWS_ACCESS_KEY_SECRET
+    aws-s3-bucket-name: chameleon-cdn
+
+  datasource:
+    url: jdbc:postgresql://69.46.2.238:5432/chameleonset_db
+    #    url: jdbc:postgresql://chameleonset-postgres:5432/chameleonset_db
+    username: chameleonset
+    password: EqWXbbuNPWfKRuyN
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  #  logging:
+  #    level:
+  #      org:
+  #        hibernate:
+  #          SQL: DEBUG
+  #          type:
+  #            descriptor:
+  #              sql:
+  #                BasicBinder: TRACE
+
+  application:
+    name: chameleonset-wl
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://developer.chameleon.global:8481/realms/sandbox
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:9761/eureka/
+  #      defaultZone: http://chameleonset-discovery:9761/eureka/
+  instance:
+    hostname: chameleonset-wl
+    prefer-ip-address: true
+    instance-id: chameleonset-wl
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      userService:
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 10
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        slidingWindowType: COUNT_BASED
+
+  retry:
+    instances:
+      userService:
+        maxRetryAttempts: 5
+        waitDuration: 10s
+
+springdoc:
+  gateway-origin: http://chameleonset-gateway:9070

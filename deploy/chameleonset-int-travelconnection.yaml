@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-int-travelconnection
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-int-travelconnection
+  template:
+    metadata:
+      labels:
+        app: chameleonset-int-travelconnection
+    spec:
+      containers:
+        - name: chameleonset-int-travelconnection
+          image: alealetha/chameleonset:chameleonset-int-travelconnection
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9300
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-int-travelconnection-service
+spec:
+  selector:
+    app: chameleonset-int-travelconnection
+  type: NodePort
+  ports:
+    - port: 9300
+      targetPort: 9300
+      nodePort: 30900  # Altere ou remova para alocação automática

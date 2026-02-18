@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-paymentgateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-paymentgateway
+  template:
+    metadata:
+      labels:
+        app: chameleonset-paymentgateway
+    spec:
+      containers:
+        - name: chameleonset-paymentgateway
+          image: alealetha/chameleonset:chameleonset-int-downtown
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9303
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-paymentgateway-service
+spec:
+  selector:
+    app: chameleonset-paymentgateway
+  type: NodePort
+  ports:
+    - port: 9303
+      targetPort: 9303
+      nodePort: 30907  # Altere ou remova para alocação automática

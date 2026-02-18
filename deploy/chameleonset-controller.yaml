@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chameleonset-controller
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chameleonset-controller
+  template:
+    metadata:
+      labels:
+        app: chameleonset-controller
+    spec:
+      containers:
+        - name: chameleonset-controller
+          image: alealetha/chameleonset:chameleonset-controller
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 9202
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: sandbox
+      restartPolicy: Always
+      imagePullSecrets:
+        - name: my-docker-key
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chameleonset-controller-service
+spec:
+  selector:
+    app: chameleonset-controller
+  type: NodePort
+  ports:
+    - port: 9202
+      targetPort: 9202
+      nodePort: 30902  # Altere se necessário ou remova para alocação automática
