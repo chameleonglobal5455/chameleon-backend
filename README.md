@@ -4,6 +4,9 @@ ChameleonSet is a microservice-based ecosystem designed to manage travel reserva
 
 **NOTE: We are currently using the "pro" profile for testing purposes.**
 
+> [!IMPORTANT]
+> **AWS Keys**: For security reasons, the actual AWS Access Keys have been removed from the `application.yml` files (replaced with `YOUR_AWS_ACCESS_KEY`). You must provide your own credentials as environment variables or update the local configuration files to run AWS-dependent features (like S3/CDN).
+
 ## 🏗 System Architecture
 
 The project is structured into three main layers:
@@ -54,6 +57,37 @@ For convenience, use the provided batch script to ensure services start in the c
 ```cmd
 start-all.bat
 ```
+
+---
+
+## 🌐 Running Backend with Frontend
+
+To run the complete system (Backend + Frontend), follow these steps:
+
+### 1. Pull the Code
+```bash
+# Clone the Backend
+git clone https://github.com/chameleonglobal5455/chameleon-backend.git
+cd chameleon-backend
+
+# Clone the Frontend (if in a separate repo)
+# git clone [frontend-repo-url]
+```
+
+### 2. Prepare the Backend
+1.  **Build**: `mvn clean install -DskipTests`
+2.  **Start Services**: `start-all.bat` (or `docker-compose up -d`)
+3.  **Verify**: Open [http://localhost:9761](http://localhost:9761) to see all services registered in Eureka.
+
+### 3. Prepare the Frontend
+1.  **Install Dependencies**: Navigate to your frontend directory and run `npm install`.
+2.  **Environment Setup**: Ensure the frontend `.env` file points to the Gateway URL: `http://localhost:9070`.
+3.  **Run**: `npm run dev`
+
+### 4. Direct Links
+- **Discovery (Eureka)**: [http://localhost:9761](http://localhost:9761)
+- **API Gateway**: [http://localhost:9070](http://localhost:9070)
+- **Redis Insights**: [http://localhost:8001](http://localhost:8001)
 
 ---
 
